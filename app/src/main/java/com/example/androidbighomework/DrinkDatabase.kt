@@ -13,7 +13,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Update
 
-// Only user-added drinks go into this table; preset drinks live in code.
+// only drinks added by the user are stored here
 @Entity(tableName = "custom_drinks")
 data class CustomDrink(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
@@ -25,11 +25,20 @@ data class CustomDrink(
     val steps: String
 )
 
-// Ratings are stored separately so preset drinks can be rated too.
+// separate rating table, preset drinks can be rated too
 @Entity(tableName = "drink_ratings")
 data class DrinkRating(
     @PrimaryKey val drinkKey: String,
     val stars: Int
+)
+
+// one row every time a detail page is opened
+@Entity(tableName = "browse_history")
+data class BrowseHistory(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val drinkId: Int,
+    val name: String,
+    val createdAt: Long = System.currentTimeMillis()
 )
 
 @Dao
@@ -54,9 +63,18 @@ interface DrinkDao {
 
     @Query("DELETE FROM drink_ratings WHERE drinkKey = :key")
     fun deleteRating(key: String)
+
+    @Insert
+    fun insertHistory(history: BrowseHistory)
+
+    @Query("SELECT * FROM browse_history ORDER BY id DESC LIMIT 100")
+    fun getHistory(): List<BrowseHistory>
+
+    @Query("DELETE FROM browse_history")
+    fun clearHistory()
 }
 
-@Database(entities = [CustomDrink::class, DrinkRating::class], version = 1, exportSchema = false)
+@Database(entities = [CustomDrink::class, DrinkRating::class, BrowseHistory::class], version = 2, exportSchema = false)
 abstract class DrinkDatabase : RoomDatabase() {
     abstract fun drinkDao(): DrinkDao
 
@@ -70,9 +88,10 @@ abstract class DrinkDatabase : RoomDatabase() {
                     DrinkDatabase::class.java,
                     "drink_database"
                 )
-                    // This small classroom project has tiny data, so this is the easiest to read.
-                    // A real project should move database reads/writes to a background thread.
+                    // data is tiny here, main thread is fine
                     .allowMainThreadQueries()
+                    // version 2 added history, upgrade just rebuilds the tables
+                    .fallbackToDestructiveMigration()
                     .build()
             }
             return instance!!

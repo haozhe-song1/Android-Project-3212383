@@ -35,6 +35,7 @@ class MoreActivity : ComponentActivity() {
         }
     }
 
+    // open the browser, tell the user if there is none
     private fun searchWeb() {
         val url = "https://www.google.com/search?q=" + Uri.encode("drink recipes how to make")
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))

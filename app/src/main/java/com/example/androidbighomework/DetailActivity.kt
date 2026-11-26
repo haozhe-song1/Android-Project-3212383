@@ -37,6 +37,7 @@ class DetailActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         drinkId = intent.getIntExtra("drink_id", 0)
+        recordHistory()
         setContent {
             DrinkGuideTheme {
                 Surface(modifier = Modifier.fillMaxSize(), color = AppColors.Cream) {
@@ -51,6 +52,7 @@ class DetailActivity : ComponentActivity() {
         reloadDrink()
     }
 
+    // read the drink again, the rating may have changed
     private fun reloadDrink() {
         val found = DrinkData.getById(this, drinkId)
         if (found == null) {
@@ -61,6 +63,23 @@ class DetailActivity : ComponentActivity() {
         rating = found.rating
     }
 
+    // save one history row every time this page opens
+    private fun recordHistory() {
+        val found = DrinkData.getById(this, drinkId)
+        if (found == null) {
+            return
+        }
+        val dao = DrinkDatabase.getDatabase(this).drinkDao()
+        dao.insertHistory(
+            BrowseHistory(
+                drinkId = found.id,
+                name = found.name,
+                createdAt = System.currentTimeMillis()
+            )
+        )
+    }
+
+    // save right away, so the stars are still there next time
     private fun saveRating(stars: Int) {
         val found = drink
         if (found == null) {

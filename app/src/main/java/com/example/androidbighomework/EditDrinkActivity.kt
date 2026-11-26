@@ -70,6 +70,7 @@ class EditDrinkActivity : ComponentActivity() {
         }
     }
 
+    // new drink or edit: drinkId 0 means new
     private fun saveDrink() {
         val name = nameText.trim()
         if (name.isEmpty()) {

@@ -55,6 +55,7 @@ object DrinkData {
         return null
     }
 
+    // preset drinks have no db id, name works as the key
     fun getKey(drink: Drink): String {
         if (drink.isCustom) {
             return "custom_" + drink.id
